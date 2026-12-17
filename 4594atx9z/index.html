@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGU+ 2027 — Games</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="dashboard">
+        <header class="dashboard-brand">
+            <h1>World.time</h1>
+            <p>Know your holidays, and times</p>
+        </header>
+        <div class="location-badge" id="timezone-display">Detecting Local Timezone...</div>
+        <div id="clock">00:00:00</div>
+        <div id="date">Loading date...</div>
+        <section class="info-panel" aria-label="World clocks and date information">
+            <div class="section-title">World Clocks</div>
+            <div class="world-clocks" id="world-clocks"></div>
+            <div class="section-title date-info-title">Today at a Glance</div>
+            <div class="date-stats" id="date-stats"></div>
+        </section>
+        <div class="section-title">Upcoming Holidays</div>
+        <div class="holidays-grid" id="holidays-container"></div>
+    </div>
+
+    <div id="password-modal">
+        <div class="modal-box">
+            <h3>Password Manager</h3>
+            <p class="muted-text" style="margin-bottom: 15px;">Enter the code to continue, there are multiple.</p>
+            <input type="password" id="pass-input" placeholder="•••••••••" autocomplete="off">
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn-primary" id="unlock-btn">Enter</button>
+                <button class="btn-secondary" id="cancel-btn">Cancel</button>
+            </div>
+            <p id="pass-error" style="color: #ef4444; font-size: 0.85rem; margin-top: 10px; display: none;">Invalid password.</p>
+            <button id="hide-ggu-btn" type="button" style="display: none; margin-top: 12px; padding: 0; border: 0; background: none; color: #ef4444; font-size: 0.9rem; font-weight: 700; cursor: pointer;">Hide GGU+</button>
+        </div>
+    </div>
+
+    <div id="egg-screen" role="dialog" aria-modal="true" aria-label="A very literal egg" tabindex="-1" hidden>
+        <div class="egg" aria-hidden="true"></div>
+        <p>were you expecting an easter egg? i dont think so...</p>
+    </div>
+
+    <div id="arcade">
+        <nav class="pr-nav">
+            <div class="pr-logo"><span class="pr-badge">GGU</span><span>+</span></div>
+            <div class="pr-nav-links">
+                <button class="link-btn" id="nav-games-btn">Games</button>
+                <button class="btn-secondary small-btn" id="settings-toggle" aria-expanded="false" aria-controls="arcade-settings">Settings</button>
+            </div>
+        </nav>
+
+        <div id="welcome-overlay" class="settings-overlay welcome-overlay" hidden>
+            <section class="settings-dialog welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+                <div class="welcome-step" id="welcome-theme-step">
+                    <header class="settings-header">
+                        <div>
+                            <span class="eyebrow">WELCOME TO GGU+</span>
+                            <h2 id="welcome-title">Make it yours</h2>
+                            <p class="muted-text">Want a different background color? Choose a theme to preview it instantly, or keep the current look.</p>
+                        </div>
+                    </header>
+                    <div class="settings-content">
+                        <label class="setting-row welcome-theme-choice" id="welcome-theme-choice" for="welcome-theme-select" hidden>
+                            <span><strong>Choose a theme</strong><small>Background, buttons, and highlights</small></span>
+                            <select id="welcome-theme-select" class="theme-select" aria-label="Choose a background theme">
+                                <option value="mono">Midnight</option>
+                                <option value="blue">Ocean night</option>
+                                <option value="violet">Violet dusk</option>
+                                <option value="green">Forest night</option>
+                                <option value="amber">Amber night</option>
+                            </select>
+                        </label>
+                    </div>
+                    <footer class="settings-footer welcome-actions">
+                        <button class="btn-secondary" id="welcome-keep-theme" type="button">Keep current look</button>
+                        <button class="btn-primary" id="welcome-choose-theme" type="button">Yes, choose a theme</button>
+                        <button class="btn-primary" id="welcome-theme-next" type="button" hidden>Continue</button>
+                    </footer>
+                </div>
+                <div class="welcome-step" id="welcome-save-step" hidden>
+                    <header class="settings-header">
+                        <div>
+                            <span class="eyebrow">READ!</span>
+                            <h2>Your games, your way</h2>
+                            <p class="muted-text">Your settings and supported game progress stay in this browser.</p>
+                        </div>
+                    </header>
+                    <div class="settings-content">
+                        <p class="welcome-storage-note">Want to download GGU+ incase the website gets banned? Download and open index.html <strong>only</strong> to play the built-in browser games. All the games work offline except Cloudy, which needs a Internet connection. Don't modify ANY of the files.</p>
+                        <div class="project-download-action">
+                            <button class="btn-primary" id="welcome-download-button" type="button">Download the whole project (.zip)</button>
+                            <p class="project-download-status" id="welcome-download-status" role="status" aria-live="polite"></p>
+                        </div>
+                        <p class="welcome-storage-note">Your browser saves settings and supported game progress on this device. That data is not included in the project download.</p>
+                    </div>
+                    <footer class="settings-footer welcome-actions">
+                        <button class="btn-primary" id="welcome-finish" type="button">Let’s play</button>
+                    </footer>
+                </div>
+            </section>
+        </div>
+
+        <div id="arcade-settings" class="settings-overlay" hidden>
+            <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+                <header class="settings-header">
+                    <div>
+                        <span class="eyebrow">MAKE IT YOURS</span>
+                        <h2 id="settings-title">Settings</h2>
+                        <p class="muted-text">Your preferences are saved on this device.</p>
+                    </div>
+                    <button class="settings-close" id="settings-close" type="button" aria-label="Close settings">×</button>
+                </header>
+                <div class="settings-content">
+                    <section class="settings-group">
+                        <h3>Appearance</h3>
+                        <label class="setting-row" for="theme-select">
+                            <span><strong>Background & accent</strong><small>Change the app's color mood</small></span>
+                            <select id="theme-select" class="theme-select">
+                                <option value="mono">Paper white</option>
+                                <option value="blue">Sky blue</option>
+                                <option value="violet">Violet</option>
+                                <option value="green">Mint green</option>
+                                <option value="amber">Warm amber</option>
+                            </select>
+                        </label>
+                        <label class="setting-row" for="text-size-select">
+                            <span><strong>Text size</strong><small>Adjust the interface text size</small></span>
+                            <select id="text-size-select" class="theme-select">
+                                <option value="normal">Standard</option>
+                                <option value="large">Large</option>
+                                <option value="xlarge">Extra large</option>
+                            </select>
+                        </label>
+                        <label class="setting-row" for="font-select">
+                            <span><strong>Font</strong><small>Choose the interface typeface</small></span>
+                            <select id="font-select" class="theme-select">
+                                <option value="system">System</option>
+                                <option value="arial">Arial</option>
+                                <option value="georgia">Georgia</option>
+                                <option value="mono">Monospace</option>
+                                <option value="trebuchet">Trebuchet</option>
+                            </select>
+                        </label>
+                        <div class="setting-row">
+                            <span><strong>Full screen</strong><small>Expand to fill your screen</small></span>
+                            <button class="btn-secondary small-btn" id="fullscreen-toggle" type="button">Enter full screen</button>
+                        </div>
+                        <label class="setting-row" for="high-contrast-toggle">
+                            <span><strong>High contrast</strong><small>Make cards and borders easier to distinguish</small></span>
+                            <input class="setting-check" type="checkbox" id="high-contrast-toggle">
+                        </label>
+                    </section>
+                    <section class="settings-group">
+                        <h3>Project download</h3>
+                        <p class="welcome-storage-note">Download the website source and built-in games as a ZIP. Cloudy requires a configured server-side API.</p>
+                        <div class="project-download-action">
+                            <button class="btn-secondary" id="settings-download-button" type="button">Download project (.zip)</button>
+                            <p class="project-download-status" id="settings-download-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </section>
+                    <section class="settings-group">
+                        <h3>Welcome</h3>
+                        <p class="welcome-storage-note">Review the first-time setup and theme choices.</p>
+                        <button class="btn-secondary small-btn" id="settings-welcome-button" type="button">Show welcome screen again</button>
+                    </section>
+                    <section class="settings-group">
+                        <h3>Gameplay</h3>
+                        <label class="setting-row" for="compact-toggle">
+                            <span><strong>Compact game cards</strong><small>Fit more games on the screen</small></span>
+                            <input class="setting-check" type="checkbox" id="compact-toggle">
+                        </label>
+                        <label class="setting-row" for="reduced-motion-toggle">
+                            <span><strong>Reduce animation</strong><small>Use calmer transitions and effects</small></span>
+                            <input class="setting-check" type="checkbox" id="reduced-motion-toggle">
+                        </label>
+                    </section>
+                </div>
+                <footer class="settings-footer">
+                    <button class="btn-secondary" id="settings-reset" type="button">Reset defaults</button>
+                    <button class="btn-primary" id="settings-done" type="button">Done</button>
+                </footer>
+            </section>
+        </div>
+
+        <div id="arcade-home">
+            <header class="pr-hero">
+                <div class="hero-copy">
+                    <span class="eyebrow">WIDE SELECTION OF PRACTICE GAMES</span>
+                    <h1>Good games.<br><span class="hero-sub">No downloads.</span></h1>
+                    <p>Pick a quick challenge and learn right here in your browser.</p>
+                    <button class="btn-primary" id="explore-btn">Explore games ↘</button>
+                </div>
+                <div class="hero-art">
+                    <div class="hero-orbit"></div>
+                    <div class="hero-card card-coral">✿</div>
+                    <div class="hero-card card-purple">✦</div>
+                </div>
+            </header>
+
+            <section class="pr-collection" id="collection-sec">
+                <div class="collection-header">
+                    <div>
+                        <span class="eyebrow">THE COLLECTION</span>
+                        <h2>Pick your game</h2>
+                    </div>
+                    <input type="text" id="game-search" class="search-box" placeholder="⌕  Find a game">
+                </div>
+                <div class="filter-pills">
+                    <button class="pill active" data-filter="all">All games</button>
+                    <button class="pill" data-filter="quick">Quick play</button>
+                    <button class="pill" data-filter="puzzle">Puzzle</button>
+                </div>
+                <div class="pr-grid" id="games-grid"></div>
+            </section>
+
+            <footer class="pr-footer">
+                <div>
+                    <strong>✦ Made for the moment</strong>
+                    <p>Small, self-contained browser games. No downloads, accounts, or hidden redirects.</p>
+                </div>
+                <span class="eyebrow">DO NOT PLAY DURING SCHOOL.</span>
+            </footer>
+        </div>
+
+        <div id="active-game-view" style="display: none;">
+            <div class="game-topbar">
+                <button class="btn-secondary" id="back-to-grid">← Back to games</button>
+                <h3 id="active-game-title">Game</h3>
+                <span class="eyebrow" id="active-game-tag">QUICK PLAY</span>
+            </div>
+            <div class="game-stage" id="game-stage"></div>
+        </div>
+    </div>
+
+    <button id="secret-trigger" type="button" title="System Info" aria-label="Open system access"></button>
+    <button id="ggu-trigger" type="button" title="System Info" aria-label="Open system access" style="display: none;"></button>
+    <script src="script.js"></script>
+</body>
+</html>
